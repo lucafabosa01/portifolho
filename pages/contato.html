@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meu Mundo | Contato</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <script src="../js/script.js" defer></script>
+</head>
+<body>
+
+    <header>
+
+        <nav class="navbar">
+
+            <a href="../index.html" class="logo">Meu Mundo</a>
+
+            <ul class="menu">
+
+                <li>
+                    <a href="../index.html">Início</a>
+                </li>
+
+                <li>
+                    <a href="sobre.html">Sobre Mim</a>
+                </li>
+
+                <li>
+                    <a href="esportes.html">Esportes</a>
+                </li>
+
+                <li>
+                    <a href="carros.html">Carros</a>
+                </li>
+
+                <li>
+                    <a href="contato.html" class="ativo">Contato</a>
+                </li>
+
+            </ul>
+
+        </nav>
+
+    </header>
+
+
+    <main>
+
+        <section class="pagina">
+
+            <div class="titulo">
+
+                <p class="tag">FALE COMIGO</p>
+
+                <h1>Contato</h1>
+
+                <p>
+                    Preencha o formulário abaixo para enviar
+                    uma mensagem.
+                </p>
+
+            </div>
+
+
+            <form id="formContato">
+
+                <label for="nome">Nome</label>
+
+                <input
+                    type="text"
+                    id="nome"
+                    name="nome"
+                    placeholder="Digite seu nome"
+                    required
+                >
+
+
+                <label for="email">E-mail</label>
+
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    placeholder="Digite seu e-mail"
+                    required
+                >
+
+
+                <label for="cep">CEP (opcional)</label>
+
+                <input
+                    type="text"
+                    id="cep"
+                    name="cep"
+                    placeholder="Digite o CEP (somente numeros)"
+                    maxlength="9"
+                    inputmode="numeric"
+                >
+
+                <button type="button" class="btn" id="btnBuscarCEP">
+                    Buscar endereco pelo CEP
+                </button>
+
+                <p id="mensagemCEP" role="status" aria-live="polite"></p>
+
+                <label for="rua">Rua</label>
+                <input type="text" id="rua" name="rua" readonly>
+
+                <label for="bairro">Bairro</label>
+                <input type="text" id="bairro" name="bairro" readonly>
+
+                <label for="cidade">Cidade</label>
+                <input type="text" id="cidade" name="cidade" readonly>
+
+                <label for="estado">Estado</label>
+                <input type="text" id="estado" name="estado" readonly>
+
+                <label for="mensagem">Mensagem</label>
+
+                <textarea
+                    id="mensagem"
+                    name="mensagem"
+                    placeholder="Digite sua mensagem"
+                    required
+                ></textarea>
+
+
+                <button type="submit" class="btn">
+                    Enviar mensagem
+                </button>
+
+
+                <p id="resultado"></p>
+
+            </form>
+
+        </section>
+
+        <section class="pagina">
+
+            <div class="titulo">
+
+                <p class="tag">MENSAGENS</p>
+
+                <h1>Mensagens recebidas</h1>
+
+            </div>
+
+            <div id="listaMensagens">Carregando mensagens...</div>
+
+        </section>
+
+    </main>
+
+
+    <footer>
+
+        <p>2026 Meu Mundo - Site pessoal</p>
+
+    </footer>
+
+    <script>
+        const campoCEP = document.getElementById("cep");
+        const botaoCEP = document.getElementById("btnBuscarCEP");
+        const mensagemCEP = document.getElementById("mensagemCEP");
+
+        botaoCEP.addEventListener("click", buscarCEP);
+
+        async function buscarCEP() {
+            const cep = campoCEP.value.replace(/\D/g, "");
+
+            if (cep.length !== 8) {
+                limparEndereco();
+                mensagemCEP.textContent = "Digite um CEP valido com 8 numeros.";
+                return;
+            }
+
+            try {
+                mensagemCEP.textContent = "Buscando endereco...";
+                botaoCEP.disabled = true;
+
+                const resposta = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
+
+                if (!resposta.ok) {
+                    throw new Error("Falha na requisicao");
+                }
+
+                const dados = await resposta.json();
+
+                if (dados.erro) {
+                    throw new Error("CEP nao encontrado");
+                }
+
+                document.getElementById("rua").value = dados.logradouro || "";
+                document.getElementById("bairro").value = dados.bairro || "";
+                document.getElementById("cidade").value = dados.localidade || "";
+                document.getElementById("estado").value = dados.uf || "";
+
+                mensagemCEP.textContent = "Endereco encontrado com sucesso!";
+            } catch (erro) {
+                limparEndereco();
+                mensagemCEP.textContent = "Nao foi possivel buscar o CEP. Confira o numero e tente novamente.";
+            } finally {
+                botaoCEP.disabled = false;
+            }
+        }
+
+        function limparEndereco() {
+            document.getElementById("rua").value = "";
+            document.getElementById("bairro").value = "";
+            document.getElementById("cidade").value = "";
+            document.getElementById("estado").value = "";
+        }
+    </script>
+
+</body>
+</html>
